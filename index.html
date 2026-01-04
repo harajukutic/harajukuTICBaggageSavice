@@ -178,6 +178,13 @@
                 <button onclick="app.exportCSV()" class="text-slate-500 text-xs font-bold underline bg-transparent border-none">
                     日計データを出力 (CSV)
                 </button>
+                
+                <div class="mt-4">
+                    <button onclick="app.clearAllData()" class="text-red-500 text-xs font-bold underline bg-transparent border-none opacity-80 hover:opacity-100">
+                        🗑 全データを削除 (リセット)
+                    </button>
+                </div>
+
                 <p class="text-[9px] text-slate-600 mt-2">※データはこの端末内にのみ保存されます</p>
             </div>
         </section>
@@ -572,6 +579,20 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url; a.download = `TIC_Local_Data_${new Date().toLocaleDateString()}.csv`; a.click();
+        };
+
+        // --- 全データ削除 ---
+        window.app.clearAllData = async () => {
+            if (!confirm("【警告】\nすべての荷物データを削除しますか？\nこの操作は取り消せません。")) return;
+            if (!confirm("本当に削除してよろしいですか？\n必要な場合は先にCSV出力を行ってください。")) return;
+            
+            try {
+                await db.logs.clear();
+                alert("すべてのデータを削除しました。");
+                updateDashboard();
+            } catch (e) {
+                alert("削除に失敗しました: " + e.message);
+            }
         };
     </script>
 </body>
